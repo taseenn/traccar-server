@@ -28,6 +28,7 @@ import org.traccar.reports.CombinedReportProvider;
 import org.traccar.reports.DevicesReportProvider;
 import org.traccar.reports.DriverScoreReportProvider;
 import org.traccar.reports.EventsReportProvider;
+import org.traccar.reports.GeofenceReportProvider;
 import org.traccar.reports.RouteReportProvider;
 import org.traccar.reports.StopsReportProvider;
 import org.traccar.reports.SummaryReportProvider;
@@ -70,6 +71,9 @@ public class ReportResource extends SimpleObjectResource<Report> {
 
     @Inject
     private EventsReportProvider eventsReportProvider;
+
+    @Inject
+    private GeofenceReportProvider geofenceReportProvider;
 
     @Inject
     private RouteReportProvider routeReportProvider;
