@@ -1,3 +1,4 @@
+import enforcer.rules.EnforceBytecodeVersion
 plugins {
     id "java"
     id "checkstyle"
