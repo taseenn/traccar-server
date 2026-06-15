@@ -10,6 +10,21 @@
 
     <dropColumn tableName="tc_commands_queue" columnName="description" />
 
+      <createTable tableName="tc_geocoder_cache">
+          <column autoIncrement="true" name="id" type="INT">
+              <constraints primaryKey="true" />
+          </column>
+          <column name="lon" type="DOUBLE">
+              <constraints nullable="false" />
+          </column>
+          <column name="lat" type="DOUBLE">
+              <constraints nullable="false" />
+          </column>
+          <column name="address" type="VARCHAR(512)">
+              <constraints nullable="false" />
+          </column>
+      </createTable>
+
   </changeSet>
 
 </databaseChangeLog>
