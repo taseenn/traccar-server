@@ -103,10 +103,16 @@ public class NotificationResource extends ExtendedObjectResource<Notification> {
     @POST
     @Path("test/{notificator}")
     public Response testMessage(@PathParam("notificator") String notificator)
-            throws MessageException, StorageException {
+        throws MessageException, StorageException {
         User user = permissionsService.getUser(getUserId());
-        notificatorManager.getNotificator(notificator).send(null, user, new Event("test", 0), null);
-        return Response.noContent().build();
+        if (notificator.equals("org/traccar/whatsapp")) {
+            LOGGER.info("Testing " + notificatorManager.getNotificator(notificator));
+            notificatorManager.getNotificator(notificator).send(null, user, new Event("test", 0), null);
+            return Response.noContent().build();
+        } else {
+            notificatorManager.getNotificator(notificator).send(null, user, new Event("test", 0), null);
+            return Response.noContent().build();
+        }
     }
 
     @POST

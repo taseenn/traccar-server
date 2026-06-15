@@ -78,6 +78,8 @@ import org.traccar.geocoder.TencentGeocoder;
 import org.traccar.geolocation.GeolocationProvider;
 import org.traccar.geolocation.GoogleGeolocationProvider;
 import org.traccar.geolocation.OpenCellIdGeolocationProvider;
+import org.traccar.whatsapp.WhatsappManager;
+import org.traccar.whatsapp.HttpWhatsappClient;
 import org.traccar.geolocation.UniversalGeolocationProvider;
 import org.traccar.geolocation.UnwiredGeolocationProvider;
 import org.traccar.handler.CopyAttributesHandler;
@@ -131,6 +133,14 @@ public class MainModule extends AbstractModule {
         bind(Timer.class).to(HashedWheelTimer.class).in(Scopes.SINGLETON);
     }
 
+    @Singleton
+    @Provides
+    public static WhatsappManager provideWhatsappManager(Config config, Client client) {
+        if (config.hasKey(Keys.WA_HTTP_URL)) {
+            return new HttpWhatsappClient(config, client);
+        }
+        return null;
+    }
     @Singleton
     @Provides
     public static ExecutorService provideExecutorService() {
