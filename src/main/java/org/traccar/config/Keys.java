@@ -924,6 +924,53 @@ public final class Keys {
             List.of(KeyType.CONFIG),
             "./web");
 
+
+    /**
+     * WhatsApp API service full URL. Enables WhatsApp commands and notifications.
+     */
+    public static final ConfigKey<String> WA_HTTP_URL = new StringConfigKey(
+        "wa.http.url",
+        List.of(KeyType.CONFIG));
+
+    /**
+     * WhatsApp API authorization header name. Default value is 'Authorization'.
+     */
+    public static final ConfigKey<String> WA_HTTP_AUTHORIZATION_HEADER = new StringConfigKey(
+        "wa.http.authorizationHeader",
+        List.of(KeyType.CONFIG),
+        "Authorization");
+
+    /**
+     * SMS API authorization header value. This value takes precedence over user and password.
+     */
+    public static final ConfigKey<String> WA_HTTP_AUTHORIZATION = new StringConfigKey(
+        "wa.http.authorization",
+        List.of(KeyType.CONFIG));
+
+    /**
+     * WhatsApp API basic authentication user.
+     */
+    public static final ConfigKey<String> WA_HTTP_USER = new StringConfigKey(
+        "wa.http.user",
+        List.of(KeyType.CONFIG));
+
+    /**
+     * WhatsApp API basic authentication password.
+     */
+    public static final ConfigKey<String> WA_HTTP_PASSWORD = new StringConfigKey(
+        "wa.http.password",
+        List.of(KeyType.CONFIG));
+
+    /**
+     * WhatsApp API body template. Placeholders {phone} and {message} can be used in the template.
+     * If value starts with '{' or '[', server automatically assumes JSON format.
+     */
+    public static final ConfigKey<String> WA_HTTP_TEMPLATE = new StringConfigKey(
+        "wa.http.template",
+        List.of(KeyType.CONFIG));
+
+
+
     /**
      * Path to a folder with overrides. It can be used for branding to keep custom logos in a separate place.
      */
