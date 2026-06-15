@@ -107,7 +107,7 @@ public class NotificatorTelegram extends Notificator {
     }
 
     @Override
-    public void send(User user, NotificationMessage shortMessage, Event event, Position position) {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position) {
 
         TextMessage message = new TextMessage();
         message.chatId = user.getString("telegramChatId");
@@ -123,6 +123,7 @@ public class NotificatorTelegram extends Notificator {
             client.target(urlSendLocation).request().post(
                     Entity.json(createLocationMessage(message.chatId, position))).close();
         }
+        return shortMessage;
     }
 
 }

@@ -17,10 +17,10 @@
 package org.traccar.notificators;
 
 import org.traccar.model.Event;
-import org.traccar.model.Notification;
 import org.traccar.model.Position;
 import org.traccar.model.User;
 import org.traccar.notification.NotificationFormatter;
+import org.traccar.notification.NotificationMessage;
 import org.traccar.session.ConnectionManager;
 
 import jakarta.inject.Inject;
@@ -34,13 +34,13 @@ public final class NotificatorWeb extends Notificator {
 
     @Inject
     public NotificatorWeb(ConnectionManager connectionManager, NotificationFormatter notificationFormatter) {
-        super(null);
+        super(notificationFormatter);
         this.connectionManager = connectionManager;
         this.notificationFormatter = notificationFormatter;
     }
 
     @Override
-    public void send(Notification notification, User user, Event event, Position position) {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position) {
 
         Event copy = new Event();
         copy.setId(event.getId());
@@ -52,10 +52,8 @@ public final class NotificatorWeb extends Notificator {
         copy.setMaintenanceId(event.getMaintenanceId());
         copy.getAttributes().putAll(event.getAttributes());
 
-        var message = notificationFormatter.formatMessage(notification, user, event, position);
-        copy.set("message", message.digest());
-
+        copy.set("message", shortMessage != null ? shortMessage.digest() : "");
         connectionManager.updateEvent(true, user.getId(), copy);
+        return shortMessage;
     }
-
 }

@@ -63,59 +63,61 @@ public class NotificatorFirebase extends Notificator {
 
     private final Storage storage;
     private final CacheManager cacheManager;
+    private final NotificationFormatter notificationFormatter;
     private final ObjectMapper objectMapper;
     private final String mode;
     private final FirebaseMessaging firebaseMessaging;
 
     @Inject
     public NotificatorFirebase(
-            Config config, NotificationFormatter notificationFormatter,
-            Storage storage, CacheManager cacheManager, ObjectMapper objectMapper) throws IOException {
+        Config config, NotificationFormatter notificationFormatter,
+        Storage storage, CacheManager cacheManager, ObjectMapper objectMapper) throws IOException {
         super(notificationFormatter);
         this.storage = storage;
         this.cacheManager = cacheManager;
+        this.notificationFormatter = notificationFormatter;
         this.objectMapper = objectMapper;
         this.mode = config.getString(Keys.NOTIFICATOR_FIREBASE_MODE);
 
         InputStream serviceAccount = new ByteArrayInputStream(
-                config.getString(Keys.NOTIFICATOR_FIREBASE_SERVICE_ACCOUNT).getBytes(StandardCharsets.UTF_8));
+            config.getString(Keys.NOTIFICATOR_FIREBASE_SERVICE_ACCOUNT).getBytes(StandardCharsets.UTF_8));
 
         FirebaseOptions options = FirebaseOptions.builder()
-                .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-                .build();
+            .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+            .build();
 
         firebaseMessaging = FirebaseMessaging.getInstance(
-                FirebaseApp.initializeApp(options, "manager"));
+            FirebaseApp.initializeApp(options, "manager"));
     }
 
     @Override
-    public void send(User user, NotificationMessage message, Event event, Position position) throws MessageException {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position)
+        throws MessageException {
         if (user.hasAttribute("notificationTokens")) {
-
             List<String> registrationTokens = new ArrayList<>(
-                    Arrays.asList(user.getString("notificationTokens").split("[, ]")));
+                Arrays.asList(user.getString("notificationTokens").split("[, ]")));
 
             var androidConfig = AndroidConfig.builder()
-                    .setNotification(AndroidNotification.builder().setSound("default").build());
+                .setNotification(AndroidNotification.builder().setSound("default").build());
 
             var apnsConfig = ApnsConfig.builder()
-                    .setAps(Aps.builder().setSound("default").build());
+                .setAps(Aps.builder().setSound("default").build());
 
-            if (message.priority()) {
+            if (shortMessage != null && shortMessage.priority()) {
                 androidConfig.setPriority(AndroidConfig.Priority.HIGH);
                 apnsConfig.putHeader("apns-priority", "10");
             }
 
             var messageBuilder = MulticastMessage.builder()
-                    .setAndroidConfig(androidConfig.build())
-                    .setApnsConfig(apnsConfig.build())
-                    .addAllTokens(registrationTokens);
+                .setAndroidConfig(androidConfig.build())
+                .setApnsConfig(apnsConfig.build())
+                .addAllTokens(registrationTokens);
 
-            if (!"data".equals(mode)) {
+            if (!"data".equals(mode) && shortMessage != null) {
                 messageBuilder.setNotification(com.google.firebase.messaging.Notification.builder()
-                        .setTitle(message.subject())
-                        .setBody(message.digest())
-                        .build());
+                    .setTitle(shortMessage.subject())
+                    .setBody(shortMessage.digest())
+                    .build());
             }
 
             if (event != null) {
@@ -155,14 +157,17 @@ public class NotificatorFirebase extends Notificator {
                         user.set("notificationTokens", String.join(",", registrationTokens));
                     }
                     storage.updateObject(user, new Request(
-                            new Columns.Include("attributes"),
-                            new Condition.Equals("id", user.getId())));
+                        new Columns.Include("attributes"),
+                        new Condition.Equals("id", user.getId())));
+                    // Use invalidateObject instead of updateOrInvalidate
                     cacheManager.invalidateObject(true, User.class, user.getId(), ObjectOperation.UPDATE);
                 }
             } catch (Exception e) {
                 LOGGER.warn("Firebase error", e);
             }
+            return shortMessage;
         }
+        return null;
     }
 
 }

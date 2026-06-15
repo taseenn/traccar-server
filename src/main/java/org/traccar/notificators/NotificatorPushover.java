@@ -60,7 +60,7 @@ public class NotificatorPushover extends Notificator {
     }
 
     @Override
-    public void send(User user, NotificationMessage shortMessage, Event event, Position position) {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position) {
 
         Message message = new Message();
         message.token = token;
@@ -78,6 +78,7 @@ public class NotificatorPushover extends Notificator {
         message.message = shortMessage.digest();
 
         client.target(url).request().post(Entity.json(message)).close();
+        return shortMessage;
     }
 
 }

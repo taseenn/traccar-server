@@ -88,7 +88,7 @@ public class NotificatorTraccar extends Notificator {
     }
 
     @Override
-    public void send(User user, NotificationMessage shortMessage, Event event, Position position) {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position) {
         if (user.hasAttribute("notificationTokens")) {
 
             NotificationObject item = new NotificationObject();
@@ -138,6 +138,7 @@ public class NotificatorTraccar extends Notificator {
                 LOGGER.warn("Notification push error", e);
             }
         }
+        return shortMessage;
     }
 
 }

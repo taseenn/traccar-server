@@ -42,11 +42,13 @@ public class NotificatorSms extends Notificator {
     }
 
     @Override
-    public void send(User user, NotificationMessage message, Event event, Position position) throws MessageException {
+    public NotificationMessage send(User user, NotificationMessage message, Event event, Position position)
+        throws MessageException {
         if (user.getPhone() != null) {
             statisticsManager.registerSms();
             smsManager.sendMessage(user.getPhone(), message.digest(), false);
         }
+        return message;
     }
 
 }

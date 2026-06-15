@@ -71,7 +71,7 @@ public class NotificatorWhatsapp extends Notificator {
 
     public static class Message {
         @JsonProperty("messaging_product")
-        private String messagingProduct = "whatsapp";
+        private String messagingProduct = "org/traccar/whatsapp";
         @JsonProperty("to")
         private String to;
         @JsonProperty("type")
@@ -91,11 +91,11 @@ public class NotificatorWhatsapp extends Notificator {
     }
 
     @Override
-    public void send(User user, NotificationMessage shortMessage, Event event, Position position)
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position)
             throws MessageException {
         String recipient = user.getPhone();
         if (recipient == null || recipient.isBlank()) {
-            return;
+            return null;
         }
 
         if (token == null || phoneNumberId == null || templateName == null) {
@@ -120,6 +120,7 @@ public class NotificatorWhatsapp extends Notificator {
                 throw new MessageException(response.readEntity(String.class));
             }
         }
+        return shortMessage;
     }
 
 }

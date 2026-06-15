@@ -32,12 +32,14 @@ public abstract class Notificator {
         this.notificationFormatter = notificationFormatter;
     }
 
-    public void send(Notification notification, User user, Event event, Position position) throws MessageException {
+    public NotificationMessage send(Notification notification, User user, Event event, Position position)
+        throws MessageException {
         var message = notificationFormatter.formatMessage(notification, user, event, position);
-        send(user, message, event, position);
+     return send(user, message, event, position);
     }
 
-    public void send(User user, NotificationMessage message, Event event, Position position) throws MessageException {
+    public NotificationMessage send(User user, NotificationMessage message, Event event, Position position)
+        throws MessageException {
         throw new UnsupportedOperationException();
     }
 

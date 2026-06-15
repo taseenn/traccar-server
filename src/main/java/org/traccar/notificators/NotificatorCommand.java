@@ -22,6 +22,7 @@ import org.traccar.model.Notification;
 import org.traccar.model.Position;
 import org.traccar.model.User;
 import org.traccar.notification.MessageException;
+import org.traccar.notification.NotificationMessage;
 import org.traccar.storage.Storage;
 import org.traccar.storage.query.Columns;
 import org.traccar.storage.query.Condition;
@@ -44,7 +45,20 @@ public class NotificatorCommand extends Notificator {
     }
 
     @Override
-    public void send(Notification notification, User user, Event event, Position position) throws MessageException {
+    public NotificationMessage send(User user, NotificationMessage shortMessage, Event event, Position position)
+        throws MessageException {
+
+        // Get notification from event or user
+        Notification notification = null;
+
+        if (event != null && event.getId() > 0) {
+            try {
+                notification = storage.getObject(Notification.class, new Request(
+                    new Columns.All(), new Condition.Equals("id", event.getId())));
+            } catch (Exception e) {
+                throw new MessageException("Failed to get notification", e);
+            }
+        }
 
         if (notification == null || notification.getCommandId() <= 0) {
             throw new MessageException("Saved command not provided");
@@ -52,12 +66,14 @@ public class NotificatorCommand extends Notificator {
 
         try {
             Command command = storage.getObject(Command.class, new Request(
-                    new Columns.All(), new Condition.Equals("id", notification.getCommandId())));
+                new Columns.All(), new Condition.Equals("id", notification.getCommandId())));
             command.setDeviceId(event.getDeviceId());
             commandsManager.sendCommand(command);
         } catch (Exception e) {
             throw new MessageException(e);
         }
+
+        return shortMessage;
     }
 
 }
